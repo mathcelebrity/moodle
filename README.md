@@ -4,7 +4,7 @@ A Moodle block that puts the [MathCelebrity](https://www.mathcelebrity.com) math
 
 It needs no MathCelebrity account and no API key.
 
-> **Status: in development.** There is no release to install yet. Version 1.0.0 is built and tested. When it is published, it will appear under [Releases](https://github.com/mathcelebrity/moodle/releases).
+**[Download the newest release](https://github.com/mathcelebrity/moodle/releases/latest)** and see [how to install it](#install).
 
 ![The block in a Moodle course, showing the solution of 3x+7=22](https://raw.githubusercontent.com/mathcelebrity/moodle/main/docs/block-solved.png)
 
@@ -37,7 +37,7 @@ Version 1 has no hints-only mode, topic restrictions, gradebook sync, assignment
 
 ### From the ZIP file
 
-1. Download `block_mathcelebrity-v1.0.0.zip` from [Releases](https://github.com/mathcelebrity/moodle/releases) once it is published.
+1. Download `block_mathcelebrity-v1.0.0.zip` from [Releases](https://github.com/mathcelebrity/moodle/releases/latest).
 2. In Moodle, sign in as an administrator and go to **Site administration > Plugins > Install plugins**.
 3. Upload the ZIP file and follow the prompts.
 
