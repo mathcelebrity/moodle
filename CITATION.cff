@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you refer to the MathCelebrity block for Moodle, please cite this software."
+title: "MathCelebrity Math Assistant for Moodle"
+type: software
+authors:
+  - name: "MathCelebrity LLC"
+license: GPL-3.0-or-later
+url: "https://github.com/mathcelebrity/moodle"
+repository-code: "https://github.com/mathcelebrity/moodle"
+abstract: "Moodle block that shows the hosted MathCelebrity math solver, with its keyboard and step-by-step solutions, in a course."
+keywords:
+  - mathematics
+  - moodle
+  - moodle-plugin
+  - educational-technology

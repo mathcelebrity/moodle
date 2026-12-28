@@ -1,0 +1,92 @@
+name: Tests
+
+# Nothing here opens the live solver: the Behat and PHPUnit jobs cannot reach it, and the browser test uses a stand-in.
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  moodle:
+    name: Moodle ${{ matrix.moodle }}, PHP ${{ matrix.php }}, ${{ matrix.db }}
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: ${{ matrix.db == 'pgsql' && 'postgres:17' || '' }}
+        env: {POSTGRES_USER: postgres, POSTGRES_HOST_AUTH_METHOD: trust}
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 3
+      mariadb:
+        image: ${{ matrix.db == 'mariadb' && 'mariadb:11' || '' }}
+        env: {MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1', MYSQL_CHARACTER_SET_SERVER: utf8mb4, MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci}
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {moodle: MOODLE_405_STABLE, php: '8.1', db: mariadb}
+          - {moodle: MOODLE_500_STABLE, php: '8.2', db: pgsql}
+          - {moodle: MOODLE_501_STABLE, php: '8.3', db: mariadb}
+          - {moodle: MOODLE_502_STABLE, php: '8.4', db: pgsql}
+          - {moodle: MOODLE_503_STABLE, php: '8.3', db: mariadb}
+          - {moodle: MOODLE_503_STABLE, php: '8.4', db: pgsql}
+    steps:
+      - name: Keep the live solver out of reach
+        run: echo "127.0.0.1 www.mathcelebrity.com" | sudo tee -a /etc/hosts
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {path: plugin, persist-credentials: false}
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          ini-values: max_input_vars=5000, opcache.enable_cli=1, opcache.jit=disable
+          coverage: none
+      - name: Prepare the Moodle test tool
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci 4.5.13
+          echo $(cd ci/bin; pwd) >> $GITHUB_PATH
+          echo $(cd ci/vendor/bin; pwd) >> $GITHUB_PATH
+          sudo locale-gen en_AU.UTF-8
+          echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
+      - name: Install Moodle
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+        env:
+          DB: ${{ matrix.db }}
+          MOODLE_BRANCH: ${{ matrix.moodle }}
+          IGNORE_PATHS: tests/e2e
+      - {name: PHP lint, if: '!cancelled()', run: moodle-plugin-ci phplint}
+      - {name: Code style, if: '!cancelled()', run: moodle-plugin-ci phpcs --max-warnings 0}
+      - {name: PHPDoc, if: '!cancelled()', run: moodle-plugin-ci phpdoc --max-warnings 0}
+      - {name: Validate, if: '!cancelled()', run: moodle-plugin-ci validate}
+      - {name: Upgrade savepoints, if: '!cancelled()', run: moodle-plugin-ci savepoints}
+      - {name: Mustache lint, if: '!cancelled()', run: moodle-plugin-ci mustache}
+      - {name: JavaScript and CSS, if: "!cancelled() && matrix.moodle == 'MOODLE_503_STABLE'", run: moodle-plugin-ci grunt --max-lint-warnings 0}
+      - {name: PHPUnit, if: '!cancelled()', run: moodle-plugin-ci phpunit --fail-on-warning}
+      - {name: Behat, if: '!cancelled()', run: moodle-plugin-ci behat --profile chrome}
+
+  browser:
+    name: Release file in Moodle ${{ matrix.moodle }}
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11
+        env: {MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1', MYSQL_CHARACTER_SET_SERVER: utf8mb4, MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci}
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 3
+    strategy:
+      fail-fast: false
+      matrix:
+        moodle: [MOODLE_405_STABLE, MOODLE_502_STABLE, MOODLE_503_STABLE]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with: {php-version: '8.3', ini-values: 'max_input_vars=5000', coverage: none}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: {node-version: 22}
+      - run: git archive --format=zip --prefix=mathcelebrity/ -o block_mathcelebrity.zip HEAD
+      - run: cd tests/e2e && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: bash tests/e2e/site.sh ${{ matrix.moodle }} block_mathcelebrity.zip "$PWD/out" mock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: '!cancelled()'
+        with: {name: 'browser-${{ matrix.moodle }}', path: out, retention-days: 14}

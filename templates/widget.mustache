@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http:moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http:www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_mathcelebrity/widget
+
+    The hosted MathCelebrity solver in a frame, with a notice and a link for when the frame cannot be used.
+    The script gives the frame its address once it listens for the height of the solver.
+
+    Context variables required for this template:
+    * uniqid - The id of this box on the page.
+
+    Example context (json):
+    {
+        "uniqid": "block-mathcelebrity-1"
+    }
+}}
+<div class="block-mathcelebrity-widget" id="{{uniqid}}">
+    <iframe class="block-mathcelebrity-frame"
+            data-src="https://www.mathcelebrity.com/solver-widget.php"
+            title="{{#str}}frametitle, block_mathcelebrity{{/str}}"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="small mt-2 mb-1">
+        {{#str}}disclosure, block_mathcelebrity{{/str}}
+        <a href="https://www.mathcelebrity.com/privacy.php" target="_blank" rel="noopener noreferrer">{{!
+            }}{{#str}}privacypolicy, block_mathcelebrity{{/str}} <span class="visually-hidden sr-only">{{#str}}opensnewwindow, block_mathcelebrity{{/str}}</span></a>
+    </p>
+    <p class="small mb-0">
+        <a href="https://www.mathcelebrity.com/solver-widget.php" target="_blank" rel="noopener noreferrer">{{!
+            }}{{#str}}fallback, block_mathcelebrity{{/str}} <span class="visually-hidden sr-only">{{#str}}opensnewwindow, block_mathcelebrity{{/str}}</span></a>
+    </p>
+</div>
+{{#js}}
+require(['block_mathcelebrity/widget'], function(widget) {
+    widget.init('{{uniqid}}');
+});
+{{/js}}

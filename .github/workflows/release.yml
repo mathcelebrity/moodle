@@ -1,0 +1,27 @@
+name: Release
+
+# Runs only when a version tag such as v1.0.0 is pushed.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: The tag and version.php must agree
+        run: grep -qF "release = '${GITHUB_REF_NAME#v}'" version.php
+      - name: Build the ZIP file
+        run: |
+          F=block_mathcelebrity-$GITHUB_REF_NAME.zip
+          git archive --format=zip --prefix=mathcelebrity/ -o "$F" HEAD
+          sha256sum "$F" > "$F.sha256"
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{p=1;next} /^## /{p=0} p' CHANGELOG.md > notes.md
+      - name: Publish
+        run: gh release create "$GITHUB_REF_NAME" block_mathcelebrity-* --repo "$GITHUB_REPOSITORY" --verify-tag --title "MathCelebrity Math Assistant ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env: {GH_TOKEN: "${{ github.token }}"}

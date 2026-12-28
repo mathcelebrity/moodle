@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Stand-in for the solver</title>
+<body style="margin:0"><main id="mcw"><label>Problem <input id="sbox"></label><button id="grow">Solve</button><div id="more"></div></main>
+<script>
+const tell = (height, type = 'mathcelebrity-widget-height') => parent.postMessage({type, height}, '*');
+document.getElementById('grow').onclick = () => tell(1234.2);
+window.bad = () => { [20, 60000, -5, '900', null, NaN, Infinity].forEach((h) => tell(h)); tell(900, 'other'); parent.postMessage(null, '*'); parent.postMessage('text', '*'); };
+tell(300);
+</script></body></html>

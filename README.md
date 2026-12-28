@@ -4,7 +4,9 @@ A Moodle block that puts the [MathCelebrity](https://www.mathcelebrity.com) math
 
 It needs no MathCelebrity account and no API key.
 
-> **Status: in development.** There is no release to install yet. This README describes the planned v1.0.0. When it is ready, it will appear under [Releases](https://github.com/mathcelebrity/moodle/releases).
+> **Status: in development.** There is no release to install yet. Version 1.0.0 is built and tested. When it is published, it will appear under [Releases](https://github.com/mathcelebrity/moodle/releases).
+
+![The block in a Moodle course, showing the solution of 3x+7=22](https://raw.githubusercontent.com/mathcelebrity/moodle/main/docs/block-solved.png)
 
 **[Try the solver now](https://www.mathcelebrity.com/calculator-widget.php)**: the block shows this same widget.
 
@@ -19,8 +21,17 @@ Version 1 has no hints-only mode, topic restrictions, gradebook sync, assignment
 
 ## Requirements
 
-- A Moodle site where you can install plugins. The supported Moodle and PHP versions will be listed here once they have been tested.
-- Internet access from each learner's browser to `https://www.mathcelebrity.com`. The solver runs there, not on your Moodle server.
+- Moodle 4.5 to 5.3, on a site where you can install plugins. Every change is tested with:
+
+  | Moodle | PHP | Database |
+  | --- | --- | --- |
+  | 4.5 (LTS) | 8.1, 8.3 | MariaDB |
+  | 5.0 | 8.2 | PostgreSQL |
+  | 5.1 | 8.3 | MariaDB |
+  | 5.2 | 8.3, 8.4 | MariaDB, PostgreSQL |
+  | 5.3 (LTS) | 8.3, 8.4 | MariaDB, PostgreSQL |
+
+- JavaScript, and internet access from each learner's browser to `https://www.mathcelebrity.com`. The solver runs there, not on your Moodle server.
 
 ## Install
 
@@ -40,8 +51,6 @@ Use the release ZIP, not GitHub's **Code > Download ZIP** button. That download 
    | --- | --- |
    | 5.1 and later | `public/blocks/mathcelebrity` |
    | 5.0 and earlier | `blocks/mathcelebrity` |
-
-   This table shows where Moodle keeps blocks. It is not a list of supported versions.
 
 2. Sign in as an administrator and go to **Site administration > Notifications** to finish.
 
@@ -76,7 +85,7 @@ Learners should not type personal information into the problem box. Your school 
 
 ## Use during exams
 
-The block shows full solutions. It is meant for course pages, not quiz attempts, but leaving it off a quiz page does not stop a learner from opening the course or another website. Use your school's own exam controls for that.
+The block shows full solutions. It appears on course pages only and stays empty on quizzes and other activities, but that does not stop a learner from opening the course or another website. Use your school's own exam controls for that.
 
 ## Troubleshooting
 
@@ -95,6 +104,8 @@ Report a problem or suggest a change in [GitHub Issues](https://github.com/mathc
 
 The plugin's Moodle component name is `block_mathcelebrity`. It shows the hosted widget in a frame and holds only the Moodle integration code. The solver itself is not part of this repository.
 
+The tests in `tests/` run on GitHub for every change. They use a stand-in for the solver, so they do not send anything to MathCelebrity.
+
 ## Related
 
 - [MathCelebrity widget](https://github.com/mathcelebrity/widget), for any other website
@@ -102,6 +113,6 @@ The plugin's Moodle component name is `block_mathcelebrity`. It shows the hosted
 
 ## License
 
-The license will be added before the first release.
+Copyright 2026 MathCelebrity LLC. The code of this block is free software under the [GNU General Public License, version 3 or later](LICENSE). The hosted MathCelebrity solver is a separate service and is not covered by this license.
 
 MathCelebrity Math Assistant is made by MathCelebrity. It is not endorsed by or affiliated with Moodle.
